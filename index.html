@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>素材鱼塘 - 网页素材收集与管理工具</title>
+  <meta name="description" content="素材鱼塘是一款 Chrome 插件，帮助设计师、创作者和研究者保存网页图片、视频、文字、截图与灵感素材，并在侧边栏中分类管理。" />
+  <meta name="theme-color" content="#f7f7f5" />
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --panel: #ffffff;
+      --panel-soft: #fbfbfa;
+      --text: #111827;
+      --muted: #6b7280;
+      --subtle: #9ca3af;
+      --line: #e5e7eb;
+      --line-strong: #d8dce2;
+      --dark: #111111;
+      --note: #d6b16b;
+      --note-soft: #f6efe0;
+      --blue-soft: #eef5ff;
+      --green-soft: #eef9f2;
+      --radius: 22px;
+      --radius-sm: 14px;
+      --shadow: 0 24px 70px rgba(15, 23, 42, 0.08);
+      --shadow-soft: 0 12px 34px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+        "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(247, 247, 245, 0.94) 420px),
+        var(--bg);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1160px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(229, 231, 235, 0.76);
+      background: rgba(247, 247, 245, 0.78);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      color: #30343b;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .nav-links a {
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: #000;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 42px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 760;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-dark {
+      border-color: var(--dark);
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .hero {
+      min-height: 690px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(420px, 1.1fr);
+      gap: 64px;
+      align-items: center;
+      padding: 76px 0 82px;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid #eadfca;
+      border-radius: 999px;
+      background: var(--note-soft);
+      color: #7a5a1d;
+      font-size: 13px;
+      font-weight: 760;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--note);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 24px;
+      font-size: clamp(43px, 5.4vw, 72px);
+      line-height: 1.08;
+      letter-spacing: 0;
+      font-weight: 920;
+    }
+
+    .accent {
+      color: #9a6d21;
+    }
+
+    .hero-desc {
+      max-width: 570px;
+      margin-bottom: 32px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.85;
+    }
+
+    .hero-cta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .trust-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .trust-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 680;
+    }
+
+    .trust-row i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22a06b;
+    }
+
+    .product-card {
+      position: relative;
+      min-height: 530px;
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: var(--shadow);
+      padding: 26px;
+      overflow: hidden;
+    }
+
+    .product-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(214, 177, 107, 0.16), transparent 28%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent);
+      pointer-events: none;
+    }
+
+    .browser-demo {
+      position: relative;
+      min-height: 480px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: #fdfdfc;
+      overflow: hidden;
+    }
+
+    .browser-top {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .traffic {
+      display: flex;
+      gap: 6px;
+    }
+
+    .traffic i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d7dbe0;
+    }
+
+    .address {
+      flex: 1;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: var(--subtle);
+      font-size: 12px;
+    }
+
+    .mock-page {
+      padding: 28px 28px 36px;
+    }
+
+    .mock-hero-line {
+      width: 52%;
+      height: 22px;
+      border-radius: 999px;
+      background: #e8ebef;
+      margin-bottom: 18px;
+    }
+
+    .mock-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .mock-block {
+      min-height: 128px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #eef5ff, #ffffff);
+      border: 1px solid #e5edf8;
+    }
+
+    .mock-block:nth-child(2) {
+      background: linear-gradient(135deg, #f4efe5, #ffffff);
+      border-color: #eee3d1;
+    }
+
+    .mock-block:nth-child(3) {
+      background: linear-gradient(135deg, #ecf8f0, #ffffff);
+      border-color: #dceee4;
+    }
+
+    .mock-block:nth-child(4) {
+      background: linear-gradient(135deg, #f4f4f5, #ffffff);
+      border-color: #e6e6e8;
+    }
+
+    .sidepanel-demo {
+      position: absolute;
+      right: 24px;
+      top: 78px;
+      width: min(330px, calc(100% - 48px));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 18px 60px rgba(15, 23, 42, 0.12);
+      padding: 16px;
+      backdrop-filter: blur(18px);
+    }
+
+    .side-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .side-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 850;
+    }
+
+    .side-brand img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .side-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .side-actions i {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      min-height: 44px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 760;
+      text-align: center;
+    }
+
+    .tabs span {
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      color: #475569;
+    }
+
+    .tabs .active {
+      background: #111;
+      color: #fff;
+    }
+
+    .search {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--subtle);
+      font-size: 13px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .asset-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .asset-card {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .asset-thumb {
+      height: 74px;
+      background: linear-gradient(135deg, #eaf3ff, #fdfdfd);
+    }
+
+    .asset-card:nth-child(2) .asset-thumb {
+      background: linear-gradient(135deg, #f8eed8, #fff);
+    }
+
+    .asset-card:nth-child(3) .asset-thumb {
+      background: linear-gradient(135deg, #eaf8ef, #fff);
+    }
+
+    .asset-meta {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      color: #4b5563;
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .float-demo {
+      position: absolute;
+      left: 26px;
+      bottom: 34px;
+      width: 154px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(16px);
+    }
+
+    .float-item {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 760;
+      color: #1f2937;
+    }
+
+    .float-item.active {
+      background: var(--note-soft);
+    }
+
+    .float-item i {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #111;
+      border-radius: 5px;
+      display: inline-block;
+    }
+
+    section {
+      scroll-margin-top: 92px;
+    }
+
+    .section {
+      padding: 84px 0;
+    }
+
+    .section-head {
+      max-width: 720px;
+      margin-bottom: 34px;
+    }
+
+    .section-kicker {
+      color: #9a6d21;
+      font-size: 13px;
+      font-weight: 820;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin-bottom: 14px;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .section-head p,
+    .section-copy {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.85;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .feature,
+    .privacy-card,
+    .faq-item,
+    .persona,
+    .step {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+    }
+
+    .feature {
+      padding: 22px;
+      min-height: 228px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .feature:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      margin-bottom: 18px;
+    }
+
+    .icon-box svg {
+      width: 22px;
+      height: 22px;
+      stroke: #111;
+      stroke-width: 1.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .feature h3,
+    .persona h3,
+    .step h3,
+    .faq-item h3 {
+      margin-bottom: 9px;
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .feature p,
+    .persona p,
+    .step p,
+    .faq-item p,
+    .privacy-card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .step {
+      padding: 22px;
+      position: relative;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #111;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 850;
+      margin-bottom: 18px;
+    }
+
+    .showcase {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 28px;
+      align-items: stretch;
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .showcase-copy {
+      padding: 24px 10px 24px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .check-list span {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 680;
+    }
+
+    .check-list span::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--note);
+      flex: 0 0 auto;
+    }
+
+    .preview-panel {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: #fdfdfc;
+      padding: 16px;
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .preview-image {
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(17, 24, 39, 0.04)),
+        var(--preview-image, linear-gradient(160deg, #f4f4f5, #ffffff));
+      background-size: cover;
+      background-position: center;
+      margin-bottom: 14px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+    }
+
+    .paper-preview {
+      --preview-image: url("https://vip.123pan.cn/1851737395/yk6baz03t0m000ddywxcqh048jqi08ejDIYyDIUwAwD2AGxvBID2BF==.jpg");
+      position: relative;
+      overflow: hidden;
+    }
+
+    .paper-preview::after {
+      content: "纸张纹理素材";
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #374151;
+      font-size: 12px;
+      font-weight: 760;
+      backdrop-filter: blur(12px);
+    }
+
+    .preview-info {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .preview-info div {
+      min-height: 62px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .preview-info b {
+      display: block;
+      color: #111;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    .persona {
+      padding: 20px;
+    }
+
+    .persona-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+      color: #111;
+      font-weight: 900;
+    }
+
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .privacy-card {
+      padding: 22px;
+    }
+
+    .privacy-card strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 17px;
+    }
+
+    .faq-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .faq-item {
+      padding: 22px;
+    }
+
+    .install-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: center;
+      padding: 34px;
+      border-radius: 32px;
+      background: #111;
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .install-card p {
+      margin-bottom: 0;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.8;
+    }
+
+    .install-card .btn {
+      color: #111;
+      background: #fff;
+      border-color: #fff;
+    }
+
+    footer {
+      padding: 44px 0 52px;
+      border-top: 1px solid var(--line);
+      color: #4b5563;
+      background: rgba(255, 255, 255, 0.46);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 680;
+    }
+
+    .footer-qr {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px 10px 10px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    .footer-qr img {
+      width: 76px;
+      height: 76px;
+      display: block;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .footer-qr strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 820;
+    }
+
+    .footer-qr span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .footer-bottom {
+      margin-top: 22px;
+      color: var(--subtle);
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding-top: 52px;
+      }
+
+      .product-card {
+        min-height: 520px;
+      }
+
+      .feature-grid,
+      .workflow,
+      .privacy-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .showcase,
+      .install-card {
+        grid-template-columns: 1fr;
+      }
+
+      .persona-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 28px, 1160px);
+      }
+
+      .nav {
+        height: 66px;
+      }
+
+      .brand span {
+        font-size: 16px;
+      }
+
+      .nav-actions .btn-soft {
+        display: none;
+      }
+
+      h1 {
+        font-size: 42px;
+      }
+
+      .hero {
+        padding: 42px 0 58px;
+      }
+
+      .hero-desc {
+        font-size: 16px;
+      }
+
+      .product-card {
+        padding: 14px;
+        min-height: 500px;
+        border-radius: 24px;
+      }
+
+      .sidepanel-demo {
+        top: 74px;
+        right: 14px;
+        width: calc(100% - 28px);
+      }
+
+      .float-demo {
+        left: 16px;
+        bottom: 22px;
+      }
+
+      .feature-grid,
+      .workflow,
+      .privacy-grid,
+      .faq-list,
+      .persona-grid,
+      .preview-info {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 58px 0;
+      }
+
+      .showcase,
+      .install-card {
+        padding: 22px;
+        border-radius: 24px;
+      }
+
+      .footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .footer-qr {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <div class="page">
+      <nav class="nav" aria-label="主导航">
+        <a class="brand" href="#top" aria-label="素材鱼塘首页">
+          <img src="https://vip.123pan.cn/1851737395/yk6baz03t0n000ddywxgetqegjqn0lnwDIYyDIUwAwD2AGxvBID2BF==.svg" alt="素材鱼塘 Logo" />
+          <span>素材鱼塘</span>
+        </a>
+        <div class="nav-links">
+          <a href="#features">功能</a>
+          <a href="#workflow">流程</a>
+          <a href="#privacy">隐私</a>
+          <a href="#faq">常见问题</a>
+        </div>
+        <div class="nav-actions">
+          <a class="btn btn-soft" href="https://gykd456.github.io/yunlouyyds/">隐私政策</a>
+          <a class="btn btn-dark" href="#install">下载插件</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="page hero">
+      <div>
+        <div class="eyebrow">Chrome 插件 · 素材收集工作台</div>
+        <h1>素材鱼塘，<br /><span class="accent">让网页素材收集更简单</span></h1>
+        <p class="hero-desc">
+          一款为创作者准备的 Chrome 插件。轻松保存网页图片、视频、文字、截图和灵感便签，并在侧边栏素材库中分类、收藏、复制、下载和同步。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-dark" href="#install">
+            <span>下载插件</span>
+          </a>
+          <a class="btn" href="#features">查看功能</a>
+        </div>
+        <div class="trust-row">
+          <span><i></i>用户主动保存</span>
+          <span><i></i>记录素材来源</span>
+          <span><i></i>支持本地与同步管理</span>
+        </div>
+      </div>
+
+      <div class="product-card" aria-label="素材鱼塘产品界面示意">
+        <div class="browser-demo">
+          <div class="browser-top">
+            <div class="traffic"><i></i><i></i><i></i></div>
+            <div class="address">网页素材来源 example.com</div>
+          </div>
+          <div class="mock-page">
+            <div class="mock-hero-line"></div>
+            <div class="mock-hero-line" style="width: 38%; height: 14px;"></div>
+            <div class="mock-grid">
+              <div class="mock-block"></div>
+              <div class="mock-block"></div>
+              <div class="mock-block"></div>
+              <div class="mock-block"></div>
+            </div>
+          </div>
+
+          <div class="sidepanel-demo">
+            <div class="side-head">
+              <div class="side-brand">
+                <img src="https://vip.123pan.cn/1851737395/yk6baz03t0n000ddywxgetqegjqn0lnwDIYyDIUwAwD2AGxvBID2BF==.svg" alt="" />
+                <span>素材鱼塘</span>
+              </div>
+              <div class="side-actions"><i></i><i></i><i></i></div>
+            </div>
+            <div class="tabs">
+              <span class="active">全部</span>
+              <span>图片</span>
+              <span>视频</span>
+              <span>文字</span>
+            </div>
+            <div class="search">搜索素材</div>
+            <div class="asset-list">
+              <div class="asset-card">
+                <div class="asset-thumb"></div>
+                <div class="asset-meta"><span>界面参考</span><span>保存</span></div>
+              </div>
+              <div class="asset-card">
+                <div class="asset-thumb"></div>
+                <div class="asset-meta"><span>配色灵感</span><span>复制</span></div>
+              </div>
+              <div class="asset-card">
+                <div class="asset-thumb"></div>
+                <div class="asset-meta"><span>文字便签</span><span>编辑</span></div>
+              </div>
+              <div class="asset-card">
+                <div class="asset-thumb"></div>
+                <div class="asset-meta"><span>来源链接</span><span>打开</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-demo" aria-label="网页悬浮窗示意">
+            <div class="float-item"><i></i>网页截图</div>
+            <div class="float-item"><i></i>框选保存</div>
+            <div class="float-item active"><i></i>本页抓取</div>
+            <div class="float-item"><i></i>素材鱼塘</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section page">
+      <div class="section-head">
+        <div class="section-kicker">核心能力</div>
+        <h2>围绕网页素材收集设计，而不是普通收藏夹</h2>
+        <p>从发现素材到保存、分类、复用和回收，素材鱼塘把常用动作放在网页旁边，减少复制、下载、改名和找来源的重复劳动。</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M8 7l1.6-2h4.8L16 7"/><circle cx="12" cy="13" r="3"/></svg>
+          </div>
+          <h3>网页截图</h3>
+          <p>保存选定区域截图，并记录当前页面链接，适合截取灵感版式、图表和页面片段。</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><path d="M6 7V5h2"/><path d="M16 5h2v2"/><path d="M18 16v2h-2"/><path d="M8 18H6v-2"/><path d="M10 12h4"/><path d="M12 10v4"/></svg>
+          </div>
+          <h3>框选保存</h3>
+          <p>框选网页区域，只保存选区内的素材，让复杂页面也能精准收集。</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M8.5 8.5h7"/><path d="M8.5 12h7"/><path d="M8.5 15.5h4"/></svg>
+          </div>
+          <h3>本页抓取</h3>
+          <p>识别当前页面图片、视频封面、背景图和懒加载资源，批量保存更省时间。</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v11A2.5 2.5 0 0 1 16.5 20h-9A2.5 2.5 0 0 1 5 17.5v-11Z"/><path d="M8.5 8h7"/><path d="M8.5 12h7"/><path d="M8.5 16h4"/></svg>
+          </div>
+          <h3>侧边栏素材库</h3>
+          <p>图片、视频、文字和便签集中管理，支持分类、收藏、复制、下载、删除和回收。</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M4 7l3-3h10l3 3"/></svg>
+          </div>
+          <h3>文件夹归档</h3>
+          <p>保存时可选择文件夹，后续也能重新整理分类，素材越多越不乱。</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 1 1 .8-7.9A5.5 5.5 0 0 1 18.5 12H19a3 3 0 0 1 0 6H7z"/></svg>
+          </div>
+          <h3>同步备份</h3>
+          <p>支持扩展存储和用户配置的同步方式，素材可以跟随你的工作环境。</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><path d="M7 4h10v16H7z"/><path d="M10 8h4"/><path d="M10 12h4"/><path d="M10 16h2"/></svg>
+          </div>
+          <h3>文字与便签</h3>
+          <p>选中文字可保存为素材，便签可编辑，适合记录灵感、提示词和参考文案。</p>
+        </article>
+
+        <article class="feature">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4 7h1"/><path d="M4 12h1"/><path d="M4 17h1"/></svg>
+          </div>
+          <h3>来源记录</h3>
+          <p>保存素材时记录来源链接，之后可以一键回到原网页，方便溯源和复查。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="workflow" class="section page">
+      <div class="section-head">
+        <div class="section-kicker">使用流程</div>
+        <h2>发现素材到复用，只需要四步</h2>
+      </div>
+      <div class="workflow">
+        <article class="step">
+          <div class="step-num">1</div>
+          <h3>浏览网页</h3>
+          <p>在灵感网站、资料页、视频平台或设计参考页中发现可用素材。</p>
+        </article>
+        <article class="step">
+          <div class="step-num">2</div>
+          <h3>主动保存</h3>
+          <p>通过悬浮按钮、框选、本页抓取或侧边栏入口保存所需内容。</p>
+        </article>
+        <article class="step">
+          <div class="step-num">3</div>
+          <h3>分类管理</h3>
+          <p>把素材放进文件夹，收藏重点内容，误删后可从回收站找回。</p>
+        </article>
+        <article class="step">
+          <div class="step-num">4</div>
+          <h3>快速复用</h3>
+          <p>复制文字、下载图片、打开来源链接，让素材真正进入创作流程。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section page">
+      <div class="showcase">
+        <div class="showcase-copy">
+          <div class="section-kicker">素材管理</div>
+          <h2>让素材有来源、有分类、有同步</h2>
+          <p class="section-copy">
+            每一份素材都能预览、分类、重命名，并保留原网页来源地址。常用的下载、删除、恢复、云同步也集中在一起，收集越多越容易整理。
+          </p>
+          <div class="check-list">
+            <span>图片、视频、文字和文件可按类型与文件夹分类</span>
+            <span>支持素材预览，保留来源地址、尺寸和命名信息</span>
+            <span>可复制、下载、删除、恢复，整理和复用更快</span>
+            <span>支持云同步备份，多端素材库保持一致</span>
+          </div>
+        </div>
+        <div class="preview-panel">
+          <div class="preview-head">
+            <span>素材预览</span>
+            <span>来源 · 尺寸 · 命名</span>
+          </div>
+          <div class="preview-image paper-preview" role="img" aria-label="纸张纹理素材预览"></div>
+          <div class="preview-info">
+            <div><b>命名</b>点击标题即可修改</div>
+            <div><b>来源</b>一键打开原网页</div>
+            <div><b>操作</b>复制、下载、删除</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section page">
+      <div class="section-head">
+        <div class="section-kicker">适合人群</div>
+        <h2>给每天都要处理网页素材的人</h2>
+      </div>
+      <div class="persona-grid">
+        <article class="persona">
+          <div class="persona-icon">UI</div>
+          <h3>设计师</h3>
+          <p>收集界面参考、配色、版式和产品截图。</p>
+        </article>
+        <article class="persona">
+          <div class="persona-icon">文</div>
+          <h3>内容创作者</h3>
+          <p>保存文案、封面、视频片段和选题灵感。</p>
+        </article>
+        <article class="persona">
+          <div class="persona-icon">AI</div>
+          <h3>AIGC 创作者</h3>
+          <p>整理图片参考、提示词和生成结果来源。</p>
+        </article>
+        <article class="persona">
+          <div class="persona-icon">研</div>
+          <h3>研究人员</h3>
+          <p>保存资料页、图表、段落和来源链接。</p>
+        </article>
+        <article class="persona">
+          <div class="persona-icon">剪</div>
+          <h3>视频创作者</h3>
+          <p>收集画面参考、镜头灵感和封面素材。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="privacy" class="section page">
+      <div class="section-head">
+        <div class="section-kicker">隐私与权限</div>
+        <h2>访问网页内容，是为了完成用户主动保存</h2>
+        <p>素材鱼塘需要在网页中显示悬浮入口并识别素材，因此会申请网页访问权限。插件的设计原则是：只在用户主动操作时保存素材，不把浏览内容作为后台数据收集。</p>
+      </div>
+      <div class="privacy-grid">
+        <article class="privacy-card">
+          <strong>用户主动触发</strong>
+          <p>保存、截图、框选和本页抓取都由用户点击触发，目的是把当前网页中的素材加入素材库。</p>
+        </article>
+        <article class="privacy-card">
+          <strong>记录来源链接</strong>
+          <p>保存素材时会记录当前页面地址，方便之后打开来源、确认版权或继续查找相关资料。</p>
+        </article>
+        <article class="privacy-card">
+          <strong>同步由用户控制</strong>
+          <p>如启用同步，数据会进入用户选择的扩展存储或配置的同步位置。详情见隐私政策。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq" class="section page">
+      <div class="section-head">
+        <div class="section-kicker">FAQ</div>
+        <h2>常见问题</h2>
+      </div>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>为什么需要网页访问权限？</h3>
+          <p>插件需要在网页中识别图片、视频、文字和背景图，并显示保存入口。没有网页访问权限，就无法完成这些核心功能。</p>
+        </article>
+        <article class="faq-item">
+          <h3>会自动上传我的浏览内容吗？</h3>
+          <p>不会。素材保存由用户主动触发。插件不会把浏览历史或网页内容作为后台数据上传。</p>
+        </article>
+        <article class="faq-item">
+          <h3>支持保存哪些素材？</h3>
+          <p>支持网页图片、背景图、视频素材或封面、选中文字、便签、网页截图和框选区域素材。</p>
+        </article>
+        <article class="faq-item">
+          <h3>为什么有些视频或图片保存失败？</h3>
+          <p>部分网站会限制跨域访问、登录态或加密资源。素材鱼塘会尽量识别可保存内容，并保留来源链接方便回到原网页。</p>
+        </article>
+        <article class="faq-item">
+          <h3>素材可以删除和恢复吗？</h3>
+          <p>可以。素材支持删除、回收站、还原和彻底删除，减少误删造成的损失。</p>
+        </article>
+        <article class="faq-item">
+          <h3>隐私政策在哪里？</h3>
+          <p>你可以查看 <a href="https://gykd456.github.io/yunlouyyds/">隐私政策</a>，了解插件处理数据、素材和同步功能的方式。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="install" class="section page">
+      <div class="install-card">
+        <div>
+          <h2>下载素材鱼塘插件</h2>
+          <p>安装插件后，即可在网页旁边保存图片、视频、文字、截图和灵感素材。</p>
+        </div>
+        <a class="btn" href="https://gykd456.github.io/yunlouyyds/">查看隐私政策</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="page">
+      <div class="footer-inner">
+        <a class="brand" href="#top">
+          <img src="https://vip.123pan.cn/1851737395/yk6baz03t0n000ddywxgetqegjqn0lnwDIYyDIUwAwD2AGxvBID2BF==.svg" alt="" />
+          <span>素材鱼塘</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://gykd456.github.io/yunlouyyds/">隐私政策</a>
+          <a href="#features">功能介绍</a>
+          <a href="#faq">常见问题</a>
+          <a href="#install">下载插件</a>
+        </div>
+        <div class="footer-qr" aria-label="开发者微信二维码">
+          <img src="https://vip.123pan.cn/1851737395/ymjew503t0m000ddyumwobh49pvaqssiDIYyDIUwAwD2AGxvBID2BF==.svg" alt="开发者微信二维码" />
+          <div>
+            <strong>开发者微信</strong>
+            <span>扫码交流插件使用<br />与素材收集建议</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2026 素材鱼塘. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", (event) => {
+          const href = anchor.getAttribute("href");
+          if (!href || href === "#") return;
+          const target = document.querySelector(href);
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll(".feature, .step, .persona, .privacy-card, .faq-item").forEach((el) => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(16px)";
+          el.style.transition = "opacity 0.45s ease, transform 0.45s ease";
+          observer.observe(el);
+        });
+
+        const style = document.createElement("style");
+        style.textContent = ".is-visible{opacity:1!important;transform:translateY(0)!important;}";
+        document.head.append(style);
+      }
+    });
+  </script>
+</body>
+</html>
