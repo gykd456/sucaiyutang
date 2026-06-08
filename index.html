@@ -832,6 +832,13 @@
       border-color: #fff;
     }
 
+    .install-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
     footer {
       padding: 44px 0 52px;
       border-top: 1px solid var(--line);
@@ -921,6 +928,10 @@
       .showcase,
       .install-card {
         grid-template-columns: 1fr;
+      }
+
+      .install-actions {
+        justify-content: flex-start;
       }
 
       .persona-grid {
@@ -1338,7 +1349,10 @@
           <h2>下载素材鱼塘插件</h2>
           <p>安装插件后，即可在网页旁边保存图片、视频、文字、截图和灵感素材。</p>
         </div>
-        <a class="btn" href="https://gykd456.github.io/yunlouyyds/">查看隐私政策</a>
+        <div class="install-actions" aria-label="下载素材鱼塘插件">
+          <a class="btn" href="https://chromewebstore.google.com/detail/%E7%B4%A0%E6%9D%90%E9%B1%BC%E5%A1%98/hbjnfolbaegajokhpodghmpmjmhhhmla?authuser=0&amp;hl=zh-CN" target="_blank" rel="noopener noreferrer">Chrome 下载</a>
+          <a class="btn" href="https://microsoftedge.microsoft.com/addons/detail/%E7%B4%A0%E6%9D%90%E9%B1%BC%E5%A1%98/fpeoplcemalefnfmicipdijailhnajfpg" target="_blank" rel="noopener noreferrer">Edge 下载</a>
+        </div>
       </div>
     </section>
   </main>
