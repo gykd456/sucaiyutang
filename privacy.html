@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隐私政策 - 素材鱼塘</title>
+  <meta name="description" content="素材鱼塘 Chrome 插件隐私政策，说明我们如何处理用户数据与素材内容。" />
+
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --card: rgba(255, 255, 255, 0.72);
+      --text: #151515;
+      --muted: #6f6f6f;
+      --line: #ebe6dc;
+      --brand: #d8ad63;
+      --dark: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+        "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(216, 173, 99, 0.12), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(216, 173, 99, 0.08), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      width: min(920px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 56px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .logo {
+      width: 32px;
+      height: 32px;
+      position: relative;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #111 0 48%, #e8c983 49% 100%);
+      clip-path: polygon(50% 0%, 95% 24%, 95% 76%, 50% 100%, 5% 76%, 5% 24%);
+    }
+
+    .logo::after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #fff;
+      left: 8px;
+      top: 8px;
+    }
+
+    .back {
+      font-size: 14px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .hero {
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(247, 237, 216, 0.72);
+      border: 1px solid #ead8b2;
+      color: #9a6d21;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 6vw, 56px);
+      line-height: 1.15;
+      letter-spacing: -0.04em;
+    }
+
+    .updated {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .content {
+      background: var(--card);
+      border: 1px solid rgba(235, 230, 220, 0.9);
+      border-radius: 28px;
+      padding: 42px;
+      box-shadow: 0 24px 80px rgba(18, 18, 18, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      margin-bottom: 70px;
+    }
+
+    h2 {
+      margin: 34px 0 12px;
+      font-size: 24px;
+      letter-spacing: -0.03em;
+    }
+
+    h2:first-child {
+      margin-top: 0;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: #333;
+    }
+
+    ul {
+      margin: 10px 0 18px;
+      padding-left: 22px;
+      color: #333;
+    }
+
+    li {
+      margin: 8px 0;
+    }
+
+    strong {
+      color: var(--dark);
+    }
+
+    .note {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(247, 237, 216, 0.55);
+      border: 1px solid #ead8b2;
+      color: #5f4318;
+      font-size: 14px;
+    }
+
+    footer {
+      padding: 28px 0 50px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .content {
+        padding: 28px 22px;
+        border-radius: 22px;
+      }
+
+      .nav {
+        margin-bottom: 36px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <nav class="nav">
+      <a class="brand" href="./index.html">
+        <span class="logo"></span>
+        <span>素材鱼塘</span>
+      </a>
+
+      <a class="back" href="./index.html">返回首页</a>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow">Privacy Policy</div>
+      <h1>隐私政策</h1>
+      <div class="updated">适用版本：Chrome 3.0　·　更新于 2026 年 12 月 1 日</div>
+    </header>
+
+    <main class="content">
+      <h2>素材保存在哪里？</h2>
+      <p>素材鱼塘在当前 Chrome 用户配置中运行。你点击鱼钩、拖入文件、链接或文字，或在「抓取本页」中选择保存后，扩展会将素材写入本机的 IndexedDB。记录可能包含图片或视频文件、文字、名称、类型、大小、时间、排序、图片地址、跳转链接和来源网页地址。设置及同步状态保存在 Chrome 的扩展本地存储中。</p>
+      <h2>浏览和抓取网页时会发生什么？</h2>
+      <p>内容脚本会在获准访问的网页和嵌入框架中识别图片、视频和相关资源地址。在飞书表格中，还会识别画布里绘制的图片及其位置，以便在对应素材上显示鱼钩。点击「抓取本页」会列出可选素材，必要时分段扫描延迟加载的内容。显示候选、预览或保存时，扩展可能向素材所在网站请求文件，优先获取原图，必要时使用预览图。</p>
+      <p>请求按浏览器和来源站点的规则进行，可能使用已有登录状态，并向资源服务器提供来源页地址。保存在素材库中的网页链接可能包含文档标识或临时访问参数。扩展不向开发者服务器发送素材、浏览历史或 WebDAV 凭据。</p>
+      <h2>WebDAV 会传输哪些数据？</h2>
+      <p>WebDAV 是可选功能。启用后，测试连接会在你指定的目录创建并清理一个测试文件。同步时，扩展通过服务器地址和你填写的用户名、密码或应用密码进行认证。上传可以包含素材文件、文字和索引中的名称、来源链接、类型、时间及排序等信息；下载会将服务器上的素材写入本机。</p>
+      <p>连接设置和凭据保存在扩展本地存储中。建议使用 HTTPS 地址和专用应用密码。你可以选择同步方向、实时上传、定时间隔和是否同步删除。已启用实时上传或定时同步时，扩展可以在后台连接你的服务器。接收方及其备份保留规则由你选择的 WebDAV 服务决定。</p>
+      <h2>Chrome 权限及用途</h2>
+      <ul>
+        <li><strong>sidePanel</strong>：在浏览器侧边栏展示素材库、预览、抓取结果和设置。</li>
+        <li><strong>storage</strong>：在本机保存显示偏好、WebDAV 配置及同步状态。</li>
+        <li><strong>clipboardWrite</strong>：响应「复制」操作，把选中的图片、文字或链接写入系统剪贴板。</li>
+        <li><strong>downloads</strong>：响应单项或批量下载，将所选素材保存到设备。</li>
+        <li><strong>scripting</strong>：在获准访问的页面和框架中运行扩展自带的代码，扫描素材、读取页面临时图片，并在安装或更新后为已打开的网页加载保存入口。</li>
+        <li><strong>alarms</strong>：按你设置的间隔触发 WebDAV 自动同步。</li>
+        <li><strong>网站访问权限（&lt;all_urls&gt;）</strong>：识别不同网站及其嵌入内容中的素材、从实际媒体地址读取文件，以及连接你指定的 WebDAV 服务。你可以在 Chrome 扩展管理页调整允许访问的网站。</li>
+      </ul>
+      <h2>如何控制和删除数据？</h2>
+      <p>在侧边栏可删除单项或多项素材；在设置中可关闭鱼钩、停用同步或清除已填写的凭据并保存。卸载扩展会移除该浏览器配置中的扩展本地数据。已经下载到设备或同步到远端的副本需要分别管理。关闭同步不会删除云端文件；如需清理，可在 WebDAV 服务中删除相关文件和索引。</p>
+      <h2>数据使用与联系</h2>
+      <p>素材及网页数据仅用于提供素材识别、保存、整理、复制、下载及用户配置的同步功能。开发者不会出售这些数据，也不会将其用于广告定向、信用评估或与上述功能无关的用途。</p>
+      <p>如有隐私问题，可通过<a href="https://chromewebstore.google.com/detail/hbjnfolbaegajokhpodghmpmjmhhhmla">素材鱼塘的 Chrome 应用商店页面</a>查看开发者联系信息。</p>
+    </main>
+    <footer>
+      <span>© 2026 素材鱼塘</span>
+      <span>让网页素材收集更简单</span>
+    </footer>
+  </div>
+</body>
+</html>
